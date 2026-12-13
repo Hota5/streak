@@ -15,9 +15,9 @@ Then scan the QR code with the Expo Go app on your phone.
 
 - [x] List of habits 
 - [x] Habit details screen with history and streak
-- [ ] Add and edit habits
-- [ ] Mark a habit done today
-- [ ] Today tab and Habits tab, with a modal for adding a habit
+- [x] Add and edit habits
+- [x] Mark a habit done today
+- [x] Today tab and Habits tab, with a modal for adding a habit
 - [ ] Haptic feedback when a habit is marked done
 - [ ] Habits saved on the device
 - [ ] Login, so each account sees only its own habits
