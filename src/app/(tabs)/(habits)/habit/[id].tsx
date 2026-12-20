@@ -14,7 +14,7 @@ export default function HabitDetailsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const habit = useHabit(id);
-  const status = useHabitsStore((state) => state.status);
+  const hydrated = useHabitsStore((state) => state.hydrated);
   const toggleDone = useHabitsStore((state) => state.toggleDone);
   const deleteHabit = useHabitsStore((state) => state.deleteHabit);
 
@@ -40,7 +40,7 @@ export default function HabitDetailsScreen() {
     ]);
   }
 
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return <ActivityIndicator style={{ flex: 1 }} color={theme.primary} />;
   }
 

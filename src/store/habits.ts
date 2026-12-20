@@ -1,68 +1,64 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import * as api from '@/data/api';
+import { createJSONStorage, persist } from 'zustand/middleware';
+import { habits as sampleHabits } from '@/data/habits';
 import type { Habit, HabitData } from '@/types';
 import { today } from '@/utils/dates';
 
 type HabitsState = {
   habits: Habit[];
-  status: 'idle' | 'loading' | 'error' | 'ready';
-  load: () => Promise<void>;
-  refresh: () => Promise<void>;
-  addHabit: (data: HabitData) => Promise<Habit>;
-  updateHabit: (id: string, data: HabitData) => Promise<Habit>;
+  hydrated: boolean;
+  addHabit: (data: HabitData) => void;
+  updateHabit: (id: string, data: HabitData) => void;
   deleteHabit: (id: string) => void;
   toggleDone: (id: string) => void;
 };
 
-export const useHabitsStore = create<HabitsState>()((set, get) => ({
-  habits: [],
-  status: 'idle',
+export const useHabitsStore = create<HabitsState>()(
+  persist(
+    (set) => ({
+      habits: sampleHabits,
+      hydrated: false,
 
-  load: async () => {
-    if (get().status === 'loading') return;
-    set({ status: 'loading' });
-    try {
-      const habits = await api.fetchHabits();
-      set({ habits, status: 'ready' });
-    } catch {
-      set({ status: 'error' });
-    }
-  },
+      addHabit: (data) => {
+        const habit: Habit = { ...data, id: String(Date.now()), doneDates: [] };
+        set((state) => ({ habits: [habit, ...state.habits] }));
+      },
 
-  refresh: async () => {
-    try {
-      const habits = await api.fetchHabits();
-      set({ habits });
-    } catch {}
-  },
+      updateHabit: (id, data) => {
+        set((state) => ({
+          habits: state.habits.map((h) => (h.id === id ? { ...h, ...data } : h)),
+        }));
+      },
 
-  addHabit: async (data) => {
-    const habit = await api.saveHabit(data);
-    set((state) => ({ habits: [habit, ...state.habits] }));
-    return habit;
-  },
+      deleteHabit: (id) => {
+        set((state) => ({ habits: state.habits.filter((h) => h.id !== id) }));
+      },
 
-  updateHabit: async (id, data) => {
-    const updated = await api.updateHabit(id, data);
-    set((state) => ({
-      habits: state.habits.map((h) => (h.id === id ? updated : h)),
-    }));
-    return updated;
-  },
-
-  deleteHabit: (id) => {
-    api.deleteHabit(id);
-    set((state) => ({ habits: state.habits.filter((h) => h.id !== id) }));
-  },
-
-  toggleDone: (id) => {
-    const updated = api.toggleDone(id, today());
-    if (!updated) return;
-    set((state) => ({
-      habits: state.habits.map((h) => (h.id === id ? updated : h)),
-    }));
-  },
-}));
+      toggleDone: (id) => {
+        const date = today();
+        set((state) => ({
+          habits: state.habits.map((h) => {
+            if (h.id !== id) return h;
+            const doneDates = h.doneDates.includes(date)
+              ? h.doneDates.filter((d) => d !== date)
+              : [...h.doneDates, date];
+            return { ...h, doneDates };
+          }),
+        }));
+      },
+    }),
+    {
+      name: 'streak-habits',
+      storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ habits: state.habits }),
+      version: 1,
+      onRehydrateStorage: () => () => {
+        useHabitsStore.setState({ hydrated: true });
+      },
+    },
+  ),
+);
 
 export function useHabit(id: string) {
   return useHabitsStore((state) => state.habits.find((h) => h.id === id));

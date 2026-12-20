@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Pressable,
   ScrollView,
@@ -22,7 +21,7 @@ import { validateHabit } from '@/utils/validate-habit';
 type HabitFormProps = {
   initialValues: HabitFormValues;
   submitLabel: string;
-  onSubmit: (values: HabitFormValues) => Promise<void>;
+  onSubmit: (values: HabitFormValues) => void;
 };
 
 export default function HabitForm({
@@ -36,7 +35,6 @@ export default function HabitForm({
 
   const [values, setValues] = useState(initialValues);
   const [submitted, setSubmitted] = useState(false);
-  const [saving, setSaving] = useState(false);
 
   const errors = validateHabit(values);
   const show = submitted ? errors : {};
@@ -57,15 +55,10 @@ export default function HabitForm({
     }));
   }
 
-  async function save() {
+  function save() {
     setSubmitted(true);
-    if (saving || Object.keys(errors).length > 0) return;
-    setSaving(true);
-    try {
-      await onSubmit(values);
-    } finally {
-      setSaving(false);
-    }
+    if (Object.keys(errors).length > 0) return;
+    onSubmit(values);
   }
 
   return (
@@ -132,17 +125,12 @@ export default function HabitForm({
 
         <Pressable
           onPress={save}
-          disabled={saving}
           accessibilityRole="button"
           style={[styles.button, { backgroundColor: theme.primary }]}
         >
-          {saving ? (
-            <ActivityIndicator color={theme.onPrimary} />
-          ) : (
-            <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
-              {submitLabel}
-            </Text>
-          )}
+          <Text style={[styles.buttonText, { color: theme.onPrimary }]}>
+            {submitLabel}
+          </Text>
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

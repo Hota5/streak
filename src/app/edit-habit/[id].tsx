@@ -13,11 +13,11 @@ export default function EditHabit() {
   const theme = useTheme();
   const close = useCloseModal();
   const habit = useHabit(id);
-  const status = useHabitsStore((state) => state.status);
+  const hydrated = useHabitsStore((state) => state.hydrated);
   const updateHabit = useHabitsStore((state) => state.updateHabit);
 
-  async function save(values: HabitFormValues) {
-    await updateHabit(id, toHabitData(values));
+  function save(values: HabitFormValues) {
+    updateHabit(id, toHabitData(values));
     close();
   }
 
@@ -33,7 +33,7 @@ export default function EditHabit() {
     />
   );
 
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return (
       <>
         {cancel}

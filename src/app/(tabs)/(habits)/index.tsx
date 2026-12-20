@@ -12,13 +12,13 @@ import DropDownPicker from 'react-native-dropdown-picker';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyState from '@/components/EmptyState';
-import ErrorState from '@/components/ErrorState';
 import HabitCard from '@/components/HabitCard';
 import SummaryRow from '@/components/SummaryRow';
 import WeekChart from '@/components/WeekChart';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useHabitsStore } from '@/store/habits';
+import { useSettingsStore } from '@/store/settings';
 import type { Habit } from '@/types';
 
 const filters = [
@@ -46,22 +46,15 @@ export default function Index() {
   const { width } = useWindowDimensions();
 
   const habits = useHabitsStore((state) => state.habits);
-  const status = useHabitsStore((state) => state.status);
-  const load = useHabitsStore((state) => state.load);
-  const refreshHabits = useHabitsStore((state) => state.refresh);
+  const hydrated = useHabitsStore((state) => state.hydrated);
   const deleteHabit = useHabitsStore((state) => state.deleteHabit);
+  const filter = useSettingsStore((state) => state.filter);
+  const sort = useSettingsStore((state) => state.sort);
+  const setFilter = useSettingsStore((state) => state.setFilter);
+  const setSort = useSettingsStore((state) => state.setSort);
   const scheme = useColorScheme();
   const [filterOpen, setFilterOpen] = useState(false);
   const [sortOpen, setSortOpen] = useState(false);
-  const [refreshing, setRefreshing] = useState(false);
-  const [filter, setFilter] = useState('all');
-  const [sort, setSort] = useState('default');
-
-  async function refresh() {
-    setRefreshing(true);
-    await refreshHabits();
-    setRefreshing(false);
-  }
 
   function confirmDelete(habit: Habit) {
     Alert.alert('Delete habit?', `"${habit.name}" will be removed.`, [
@@ -94,12 +87,8 @@ export default function Index() {
     visible = [...visible].sort((a, b) => a.name.localeCompare(b.name));
   }
 
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return <ActivityIndicator style={{ flex: 1 }} color={theme.primary} />;
-  }
-
-  if (status === 'error') {
-    return <ErrorState message="Could not load habits" onRetry={load} />;
   }
 
   return (
@@ -117,8 +106,6 @@ export default function Index() {
           onLongPress={() => confirmDelete(item)}
         />
       )}
-      refreshing={refreshing}
-      onRefresh={refresh}
       ListHeaderComponent={
         <View style={styles.header}>
           <SummaryRow habits={habits} />

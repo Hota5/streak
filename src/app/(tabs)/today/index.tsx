@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import EmptyState from '@/components/EmptyState';
-import ErrorState from '@/components/ErrorState';
 import { FontSize, Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useHabitsStore } from '@/store/habits';
@@ -18,16 +17,11 @@ export default function Today() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const habits = useHabitsStore((state) => state.habits);
-  const status = useHabitsStore((state) => state.status);
-  const load = useHabitsStore((state) => state.load);
+  const hydrated = useHabitsStore((state) => state.hydrated);
   const toggleDone = useHabitsStore((state) => state.toggleDone);
 
-  if (status === 'idle' || status === 'loading') {
+  if (!hydrated) {
     return <ActivityIndicator style={{ flex: 1 }} color={theme.primary} />;
-  }
-
-  if (status === 'error') {
-    return <ErrorState message="Could not load habits" onRetry={load} />;
   }
 
   const planned = habits.filter((h) => h.days.includes(todayIndex()));

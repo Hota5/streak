@@ -1,10 +1,8 @@
-import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useHeaderOptions } from '@/hooks/use-header-options';
 import { useTheme } from '@/hooks/use-theme';
-import { useHabitsStore } from '@/store/habits';
 
 export const unstable_settings = {
   initialRouteName: '(tabs)',
@@ -15,11 +13,6 @@ export default function RootLayout() {
   const theme = useTheme();
   const base = useColorScheme() === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = { ...base, colors: { ...base.colors, background: theme.background } };
-  const load = useHabitsStore((state) => state.load);
-
-  useEffect(() => {
-    load();
-  }, [load]);
 
   return (
     <ThemeProvider value={navTheme}>

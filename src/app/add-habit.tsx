@@ -12,8 +12,8 @@ export default function AddHabit() {
   const close = useCloseModal();
   const addHabit = useHabitsStore((state) => state.addHabit);
 
-  async function create(values: HabitFormValues) {
-    await addHabit(toHabitData(values));
+  function create(values: HabitFormValues) {
+    addHabit(toHabitData(values));
     close();
   }
 
